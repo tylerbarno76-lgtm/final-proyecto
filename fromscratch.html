@@ -3,10 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Tyler's Web Design Lab</title>
     <link rel="stylesheet" href="css/fromscratch.css">
 </head>
 <body>
-    
+    <div class="page-shell">
+        <nav class="top-nav" aria-label="Page navigation">
+            <a class="brand" href="index.html">Tyler Barno</a>
+            <div class="nav-links">
+                <a href="index.html">Professional Resume</a>
+                <a href="webapp.html">Royal Rivals Game</a>
+                <a href="#dashboard">Jump to Dashboard</a>
+            </div>
+        </nav>
+
+        <header class="hero" id="top">
+            <div class="hero-copy">
+                <p class="eyebrow">HTML + CSS demonstration</p>
+                <h1>Design, data, and a little bit of curiosity.</h1>
+                <p class="hero-text">This page is a from-scratch playground showing how structure, styling, media, and data visualization work together.</p>
+                <a class="button" href="#dashboard">Explore the dashboard ↓</a>
+            </div>
+            <img class="hero-image" src="assets/img/61vsRuGOpPL._AC_.jpg" alt="A colorful mountain landscape illustration">
+        </header>
+
+        <main>
+            <section class="content-card" id="lists">
+                <p class="eyebrow">01 · Nested structure</p>
+                <h2>My build checklist</h2>
+                <p>HTML lists can be combined to create clear, organized instructions.</p>
+                <ol class="checklist">
+                    <li>Plan the page
+                        <ul>
+                            <li>Choose a visual theme</li>
+                            <li>Organize the content</li>
+                        </ul>
+                    </li>
+                    <li>Build the experience
+                        <ul>
+                            <li>Write semantic HTML</li>
+                            <li>Apply custom CSS</li>
+                        </ul>
+                    </li>
+                    <li>Test the live embeds</li>
+                </ol>
+            </section>
+
+            <section class="media-grid">
+                <div class="content-card video-card">
+                    <p class="eyebrow">02 · Embedded media</p>
+                    <h2>Learn by building</h2>
+                    <p>This YouTube video is loaded from YouTube and will work on the hosted site.</p>
+                    <div class="video-frame">
+                        <iframe src="https://www.youtube.com/embed/a_iQb1lnAEQ" title="Learn HTML and CSS video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <div class="content-card fact-card">
+                    <p class="eyebrow">03 · Visual storytelling</p>
+                    <h2>Why visuals help</h2>
+                    <p class="big-number">01</p>
+                    <p>A strong image gives a page an immediate mood. The mountain artwork above is a project asset rather than part of the Bootstrap theme.</p>
+                    <a class="text-link" href="#top">Back to the top ↑</a>
+                </div>
+            </section>
+
+            <section class="content-card tableau-card" id="dashboard">
+                <p class="eyebrow">04 · Live Tableau visualization</p>
+                <h2>Explore storm data</h2>
+                <p>This is an interactive Tableau Public visualization. Use its controls, filters, and tooltips directly in the frame.</p>
+                <div class="tableau-frame">
+                    <iframe src="https://public.tableau.com/views/RegionalSampleWorkbook/Storms?:embed=y&amp;:showVizHome=no" title="Interactive Tableau storm visualization" allowfullscreen></iframe>
+                </div>
+                <p class="source-note">Visualization hosted by <a href="https://public.tableau.com/" target="_blank" rel="noopener">Tableau Public</a>.</p>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>Built from scratch with HTML and CSS.</p>
+            <a href="#top">Return to top ↑</a>
+        </footer>
+    </div>
 </body>
 </html>
