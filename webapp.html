@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Rivals</title>
+  <style>
+    :root { --ink:#f8fbff; --muted:#9caec8; --panel:#15223c; --gold:#ffd166; --blue:#43b5ff; --red:#ff5577; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); font-family:Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; background:radial-gradient(circle at 50% -10%,#304b76 0,#101a2d 52%,#080e19 100%); display:flex; justify-content:center; padding:22px 14px; }
+    .shell { width:min(1080px,100%); }
+    header { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:14px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .crest { display:grid; place-items:center; width:48px; height:55px; background:linear-gradient(145deg,#ffdb6e,#e89025); clip-path:polygon(50% 0,92% 14%,86% 72%,50% 100%,14% 72%,8% 14%); color:#482508; font-size:25px; filter:drop-shadow(0 4px 4px #0006); }
+    h1 { margin:0; font-size:clamp(22px,4vw,34px); letter-spacing:.04em; } .subtitle { color:var(--muted); font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+    .top-actions { display:flex; gap:8px; } button { border:0; color:inherit; font:inherit; cursor:pointer; }
+    .ghost { background:#ffffff12; border:1px solid #ffffff1f; padding:9px 14px; border-radius:9px; font-size:13px; } .ghost:hover { background:#ffffff22; }
+    .game { display:grid; grid-template-columns:minmax(0,1fr) 265px; gap:14px; }
+    .board-wrap, .side { background:#0d1728cc; border:1px solid #ffffff16; border-radius:18px; box-shadow:0 18px 45px #0004; }
+    .board-wrap { padding:12px; }
+    .board { position:relative; aspect-ratio: 1.25 / 1; min-height:500px; overflow:hidden; border-radius:12px; background:linear-gradient(90deg,#1f693f 0 49.1%,#39a5c4 49.1% 50.9%,#246942 50.9%); box-shadow:inset 0 0 0 3px #163c32, inset 0 0 50px #102c29aa; }
+    .board:before, .board:after { content:""; position:absolute; inset:0; pointer-events:none; background-image:radial-gradient(#ffffff14 1px,transparent 1px); background-size:22px 22px; opacity:.55; }
+    .river { position:absolute; top:0; bottom:0; left:49.1%; width:1.8%; background:linear-gradient(90deg,#2384a6,#72d8e1,#2384a6); box-shadow:0 0 16px #33d5dc66; }
+    .bridge { position:absolute; left:41%; width:18%; height:44px; background:repeating-linear-gradient(90deg,#8c552b 0 10px,#b9793d 10px 13px); border:3px solid #633d27; border-radius:6px; z-index:1; box-shadow:0 3px 5px #0005; } .bridge.top{top:21%;}.bridge.bottom{bottom:21%;}
+    .lane-line { position:absolute; left:7%; right:7%; border-top:2px dashed #ffffff1c; } .lane-line.top{top:32%;}.lane-line.bottom{top:68%;}
+    .tower { position:absolute; z-index:3; width:74px; text-align:center; transition:filter .2s; } .tower.enemy { top:4%; }.tower.player { bottom:4%; }
+    .tower.left { left:8%; }.tower.right { right:8%; }.tower.king { left:50%; transform:translateX(-50%); }
+    .tower .building { width:56px; height:65px; margin:auto; display:grid; place-items:center; border:4px solid #e7bd6a; border-radius:10px 10px 16px 16px; background:linear-gradient(#8a4b4b,#472a42); font-size:26px; box-shadow:0 5px 8px #0007; }
+    .tower.player .building { background:linear-gradient(#3768a0,#213b70); border-color:#8fd4ff; } .tower.king .building { width:68px; height:76px; font-size:31px; }
+    .tower-label { display:block; margin-top:3px; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; text-shadow:0 1px 3px #000; }
+    .hp { height:7px; margin:3px auto 0; width:70px; background:#250e1c; border-radius:6px; overflow:hidden; border:1px solid #0008; } .hp i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#ff476a,#ffb347); transition:width .25s; }
+    .tower.player .hp i { background:linear-gradient(90deg,#29a9ff,#8be8ff); }
+    .unit { position:absolute; z-index:4; width:40px; height:40px; display:grid; place-items:center; border-radius:50%; font-size:23px; background:#2766a5; border:3px solid #a7e4ff; box-shadow:0 3px 7px #0008; transition:left .2s,top .2s; }
+    .unit.enemy { background:#a32d50; border-color:#ffc0cc; } .unit.hit { animation:hit .16s linear; } @keyframes hit {50%{transform:scale(1.35);filter:brightness(1.8)}}
+    .toast { position:absolute; z-index:10; left:50%; top:46%; transform:translate(-50%,-50%); pointer-events:none; padding:12px 20px; border-radius:10px; background:#09101ddd; border:1px solid #ffffff25; font-size:18px; font-weight:800; opacity:0; transition:opacity .2s; text-align:center; white-space:nowrap; } .toast.show{opacity:1;}
+    .side { padding:17px; display:flex; flex-direction:column; gap:15px; }
+    .status { display:flex; justify-content:space-between; align-items:end; border-bottom:1px solid #ffffff12; padding-bottom:13px; } .status small { color:var(--muted); display:block; font-size:11px; text-transform:uppercase; letter-spacing:.08em; } .timer { font-size:25px; font-weight:800; color:var(--gold); }
+    .elixir { height:12px; background:#291c4a; border-radius:8px; overflow:hidden; border:1px solid #ffffff1c; } .elixir i { display:block; height:100%; width:50%; background:linear-gradient(90deg,#b05cff,#f09cff); transition:width .2s; }
+    .elixir-row { display:flex; justify-content:space-between; color:#d8b7ff; font-size:12px; margin-bottom:5px; } .elixir-row b { color:#fff; }
+    .cards { display:grid; grid-template-columns:1fr 1fr; gap:9px; } .card { min-height:88px; padding:8px; position:relative; border-radius:10px; background:linear-gradient(145deg,#273d61,#172642); border:1px solid #ffffff22; text-align:left; } .card:hover:not(:disabled){ transform:translateY(-2px); border-color:#8ad7ff; } .card:disabled { opacity:.4; cursor:not-allowed; } .card .icon { font-size:27px; display:block; }.card strong{font-size:12px;}.cost { position:absolute; top:6px; right:6px; color:#f0c8ff; font-size:11px; font-weight:800; }
+    .tips { margin-top:auto; padding:12px; border-radius:10px; background:#ffffff08; color:var(--muted); font-size:12px; line-height:1.5; } .tips b{color:#f5f8ff;}
+    .feed { max-height:115px; overflow:auto; font-size:12px; color:var(--muted); } .feed div { padding:4px 0; border-bottom:1px solid #ffffff0a; } .feed em { color:var(--gold); font-style:normal; }
+    @media(max-width:800px){.game{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.status,.tips,.feed{grid-column:span 2}.cards{grid-column:span 2}.board{min-height:430px}} @media(max-width:490px){body{padding:10px}.side{display:flex}.board{min-height:390px}.tower{transform:scale(.8)}.tower.king{transform:translateX(-50%) scale(.8)}.unit{width:34px;height:34px;font-size:19px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header><div class="brand"><div class="crest">♛</div><div><h1>Royal Rivals</h1><div class="subtitle">Pocket arena · season 01</div></div></div><div class="top-actions"><button class="ghost" id="pauseBtn">Ⅱ Pause</button><button class="ghost" id="resetBtn">↻ Reset</button></div></header>
+    <section class="game">
+      <div class="board-wrap"><div class="board" id="board"><div class="river"></div><div class="bridge top"></div><div class="bridge bottom"></div><div class="lane-line top"></div><div class="lane-line bottom"></div><div class="toast" id="toast"></div>
+        <div class="tower enemy left" data-tower="enemyLeft"><div class="building">🏰</div><span class="tower-label">Archer</span><div class="hp"><i></i></div></div>
+        <div class="tower enemy king" data-tower="enemyKing"><div class="building">👑</div><span class="tower-label">King tower</span><div class="hp"><i></i></div></div>
+        <div class="tower enemy right" data-tower="enemyRight"><div class="building">🏰</div><span class="tower-label">Archer</span><div class="hp"><i></i></div></div>
+        <div class="tower player left" data-tower="playerLeft"><div class="building">🏰</div><span class="tower-label">Archer</span><div class="hp"><i></i></div></div>
+        <div class="tower player king" data-tower="playerKing"><div class="building">👑</div><span class="tower-label">King tower</span><div class="hp"><i></i></div></div>
+        <div class="tower player right" data-tower="playerRight"><div class="building">🏰</div><span class="tower-label">Archer</span><div class="hp"><i></i></div></div>
+      </div></div>
+      <aside class="side"><div class="status"><div><small>Battle time</small><b id="message">Defeat the enemy king!</b></div><div class="timer" id="timer">2:00</div></div><div><div class="elixir-row"><span>⚡ Elixir</span><b id="elixirText">5 / 10</b></div><div class="elixir"><i id="elixirBar"></i></div></div><div><div class="subtitle" style="margin-bottom:8px">Your hand</div><div class="cards"><button class="card" data-unit="knight"><span class="cost">3 ⚡</span><span class="icon">🛡️</span><strong>Knight</strong></button><button class="card" data-unit="archer"><span class="cost">2 ⚡</span><span class="icon">🏹</span><strong>Archer</strong></button><button class="card" data-unit="giant"><span class="cost">5 ⚡</span><span class="icon">🗿</span><strong>Giant</strong></button><button class="card" data-unit="fireball"><span class="cost">4 ⚡</span><span class="icon">🔥</span><strong>Fireball</strong></button></div></div><div><div class="subtitle" style="margin-bottom:5px">Battle log</div><div class="feed" id="feed"></div></div><div class="tips"><b>How to play</b><br>Choose a card, then click a lane on your side of the arena. Units march toward the nearest enemy tower automatically. Fireball damages enemies in the upper arena.</div></aside>
+    </section>
+  </main>
+  <script>
+    const board=document.querySelector('#board'), toast=document.querySelector('#toast'), feed=document.querySelector('#feed');
+    const costs={knight:3,archer:2,giant:5,fireball:4}, stats={knight:{icon:'🛡️',hp:80,dmg:13,speed:.42,range:78},archer:{icon:'🏹',hp:45,dmg:9,speed:.34,range:125},giant:{icon:'🗿',hp:190,dmg:24,speed:.22,range:62}};
+    let state, last=performance.now(), selected=null;
+    function reset(){state={time:120,elixir:5,paused:false,over:false,nextEnemy:4,units:[],towers:{enemyLeft:100,enemyKing:170,enemyRight:100,playerLeft:100,playerKing:170,playerRight:100}}; document.querySelectorAll('.unit').forEach(x=>x.remove()); addLog('The battle begins!'); render();}
+    function addLog(t){feed.innerHTML='<div>› '+t+'</div>'+feed.innerHTML;}
+    function show(t){toast.textContent=t;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1000)}
+    function spawn(kind,enemy=false,x=50,y=enemy?15:85){const s=stats[kind];const u={kind,enemy,x,y,hp:s.hp,max:s.hp,lastAttack:0};state.units.push(u);const el=document.createElement('div');el.className='unit '+(enemy?'enemy':'');el.textContent=s.icon;el.dataset.id=state.units.length-1;board.append(el);u.el=el; place(u);}
+    function place(u){u.el.style.left=`calc(${u.x}% - 20px)`;u.el.style.top=`calc(${u.y}% - 20px)`;}
+    function deploy(kind){if(state.over||state.paused)return;if(state.elixir<costs[kind]){show('Not enough elixir');return} if(kind==='fireball'){state.elixir-=4;Object.keys(state.towers).filter(k=>k.startsWith('enemy')).forEach(k=>damageTower(k,22));state.units.filter(u=>u.enemy&&u.y<50).forEach(u=>u.hp-=45);addLog('Fireball scorched the enemy side!');return} selected=kind;show('Choose a lane');document.querySelectorAll('.card').forEach(c=>c.classList.toggle('chosen',c.dataset.unit===kind));}
+    function laneClick(e){if(!selected||state.over)return;const r=board.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;if(y<52){show('Deploy on your side');return}state.elixir-=costs[selected];spawn(selected,false, x<50?28:72, y);addLog('You deployed a '+selected+'.');selected=null;document.querySelectorAll('.card').forEach(c=>c.classList.remove('chosen'));}
+    function damageTower(k,d){if(state.towers[k]<=0)return;state.towers[k]=Math.max(0,state.towers[k]-d);const el=document.querySelector(`[data-tower="${k}"]`);el.querySelector('.hp i').style.width=(state.towers[k]/(k.includes('King')?170:100)*100)+'%';if(state.towers[k]===0){el.style.filter='grayscale(1) brightness(.55)';addLog((k.startsWith('player')?'Your ':'Enemy ')+k.replace(/player|enemy/,'')+' tower fell!');if(k==='enemyKing'||k==='playerKing')end(k==='enemyKing');}}
+    function end(win){state.over=true;state.paused=false;show(win?'VICTORY!':'DEFEAT');document.querySelector('#message').textContent=win?'Crown secured!':'Your crown has fallen.';}
+    function update(dt){if(state.paused||state.over)return;state.time-=dt;state.elixir=Math.min(10,state.elixir+dt*.42);if(state.time<=0){state.time=0;const p=state.towers.playerKing,e=state.towers.enemyKing;end(e>=p)}state.nextEnemy-=dt;if(state.nextEnemy<=0){spawn(['knight','archer','giant'][Math.floor(Math.random()*3)],true,Math.random()<.5?28:72,15);state.nextEnemy=5+Math.random()*5;addLog('Enemy deployed a troop.');}
+      state.units.slice().forEach(u=>{if(u.hp<=0){u.el.remove();state.units.splice(state.units.indexOf(u),1);return}const s=stats[u.kind], targets=state.units.filter(v=>v.enemy!==u.enemy);let target=targets.filter(v=>Math.abs(v.x-u.x)<10&&Math.abs(v.y-u.y)<s.range/board.clientHeight*100).sort((a,b)=>Math.abs(a.y-u.y)-Math.abs(b.y-u.y))[0];let towerKey=u.enemy?'playerKing':'enemyKing';if(!target){let side=u.x<50?'Left':'Right';towerKey=(u.enemy?'player':'enemy')+side; if(state.towers[towerKey]<=0)towerKey=(u.enemy?'player':'enemy')+'King';} if(target){if(performance.now()-u.lastAttack>800){target.hp-=s.dmg;target.el.classList.add('hit');setTimeout(()=>target.el?.classList.remove('hit'),160);u.lastAttack=performance.now();}}else{u.y+=(u.enemy?1:-1)*s.speed*dt;place(u);if((u.enemy&&u.y>88)||(!u.enemy&&u.y<12)){damageTower(towerKey,s.dmg);u.hp=0;}} });}
+    function render(){document.querySelector('#elixirText').textContent=Math.floor(state.elixir)+' / 10';document.querySelector('#elixirBar').style.width=(state.elixir*10)+'%';document.querySelector('#timer').textContent=Math.floor(state.time/60)+':'+String(Math.floor(state.time%60)).padStart(2,'0');document.querySelectorAll('.card').forEach(c=>c.disabled=state.elixir<costs[c.dataset.unit]||state.over);}
+    document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>deploy(c.dataset.unit)));board.addEventListener('click',laneClick);document.querySelector('#resetBtn').onclick=reset;document.querySelector('#pauseBtn').onclick=()=>{if(!state.over){state.paused=!state.paused;document.querySelector('#pauseBtn').textContent=state.paused?'▶ Resume':'Ⅱ Pause';show(state.paused?'Paused':'Battle resumed');}};
+    function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(loop)} reset();requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
